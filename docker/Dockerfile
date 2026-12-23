@@ -6,11 +6,16 @@
 ARG BASE_IMAGE=nginxproxymanager/nginx-full:certbot
 ARG BUN_IMAGE=oven/bun:1.5-slim
 FROM nginxproxymanager/testca AS testca
+
+# Compiles the backend to a single executable. This has to run on the target platform, so don't
+# add --platform=$BUILDPLATFORM: machine code can only be compiled for the platform it's built on.
 FROM $BUN_IMAGE AS bun-builder
 
 WORKDIR /app
 COPY backend/package.json backend/bun.lock /app/
 RUN bun install --production --frozen-lockfile
+COPY backend /app
+RUN bun run build && bun run smoke-test
 
 FROM $BASE_IMAGE
 
@@ -39,9 +44,7 @@ RUN /tmp/install-s6 "${TARGETPLATFORM}" && rm -f /tmp/install-s6
 
 EXPOSE 80 81 443
 
-COPY --from=bun-builder /usr/local/bin/bun /usr/local/bin/bun
-COPY backend       /app
-COPY --from=bun-builder /app/node_modules /app/node_modules
+COPY --from=bun-builder /app/dist/nginx-proxy-manager /app/nginx-proxy-manager
 COPY frontend/dist /app/frontend
 COPY docker/rootfs /
 
@@ -53,8 +56,7 @@ RUN ln -s NginxProxyManager.crt 1d0e3f10.0 && update-ca-certificates
 WORKDIR /app
 
 # Remove frontend service not required for prod, dev nginx config as well
-RUN rm -rf /etc/s6-overlay/s6-rc.d/user/contents.d/frontend /etc/nginx/conf.d/dev.conf \
-	&& ln -sf /usr/local/bin/bun /usr/local/bin/bunx
+RUN rm -rf /etc/s6-overlay/s6-rc.d/user/contents.d/frontend /etc/nginx/conf.d/dev.conf
 
 VOLUME [ "/data" ]
 ENTRYPOINT [ "/init" ]

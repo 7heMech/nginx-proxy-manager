@@ -170,7 +170,7 @@ const discoverNginxLogs = async (logsDir) => {
 		}
 	}
 
-	candidates.sort((a, b) => a.relKey.localeCompare(b.relKey));
+	candidates.sort((a, b) => (a.relKey < b.relKey ? -1 : a.relKey > b.relKey ? 1 : 0));
 	return candidates;
 };
 
