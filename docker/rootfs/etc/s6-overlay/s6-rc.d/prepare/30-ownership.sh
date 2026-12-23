@@ -14,7 +14,6 @@ locations=(
 	"/run/nginx"
 	"/tmp/nginx"
 	"/var/cache/nginx"
-	"/var/lib/logrotate"
 	"/var/lib/nginx"
 	"/var/log/nginx"
 	"/etc/nginx/nginx"

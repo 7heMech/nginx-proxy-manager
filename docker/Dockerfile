@@ -31,11 +31,7 @@ ENV SUPPRESS_NO_CONFIG_WARNING=1 \
 	NPM_BUILD_COMMIT="${BUILD_COMMIT}" \
 	NPM_BUILD_DATE="${BUILD_DATE}"
 
-RUN echo "fs.file-max = 65535" > /etc/sysctl.conf \
-	&& apt-get update \
-	&& apt-get install -y --no-install-recommends jq logrotate \
-	&& apt-get clean \
-	&& rm -rf /var/lib/apt/lists/*
+RUN echo "fs.file-max = 65535" > /etc/sysctl.conf
 
 # s6 overlay
 COPY docker/scripts/install-s6 /tmp/install-s6
@@ -58,7 +54,6 @@ WORKDIR /app
 
 # Remove frontend service not required for prod, dev nginx config as well
 RUN rm -rf /etc/s6-overlay/s6-rc.d/user/contents.d/frontend /etc/nginx/conf.d/dev.conf \
-	&& chmod 644 /etc/logrotate.d/nginx-proxy-manager \
 	&& ln -sf /usr/local/bin/bun /usr/local/bin/bunx
 
 VOLUME [ "/data" ]

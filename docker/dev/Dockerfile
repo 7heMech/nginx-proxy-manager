@@ -15,7 +15,7 @@ ENV SUPPRESS_NO_CONFIG_WARNING=1 \
 
 RUN echo "fs.file-max = 65535" > /etc/sysctl.conf \
 	&& apt-get update \
-	&& apt-get install -y jq python3-pip logrotate moreutils \
+	&& apt-get install -y jq python3-pip moreutils \
 	&& apt-get clean \
 	&& rm -rf /var/lib/apt/lists/*
 
@@ -29,7 +29,6 @@ COPY rootfs /
 
 COPY scripts/install-s6 /tmp/install-s6
 RUN rm -f /etc/nginx/conf.d/production.conf.template \
-	&& chmod 644 /etc/logrotate.d/nginx-proxy-manager \
 	&& ln -sf /usr/local/bin/bun /usr/local/bin/bunx \
 	&& /tmp/install-s6 "${TARGETPLATFORM}" \
 	&& rm -f /tmp/install-s6 \

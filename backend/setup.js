@@ -1,12 +1,11 @@
 import { installPlugins } from "./lib/certbot.js";
-import utils from "./lib/utils.js";
+import { rotateLogs } from "./lib/logrotate.js";
 import { setup as logger } from "./logger.js";
 import authModel from "./models/auth.js";
 import certificateModel from "./models/certificate.js";
 import settingModel from "./models/setting.js";
 import userModel from "./models/user.js";
 import userPermissionModel from "./models/user_permission.js";
-import fs from "node:fs/promises";
 
 export const isSetup = async () => {
 	const row = await userModel.query().select("id").where("is_deleted", 0).first();
@@ -128,7 +127,7 @@ const setupCertbotPlugins = async () => {
 };
 
 /**
- * Starts a timer to call run the logrotation binary every two days
+ * Starts a timer to run log rotation every two days
  * @returns {Promise}
  */
 const setupLogrotation = () => {
@@ -136,7 +135,7 @@ const setupLogrotation = () => {
 
 	const runLogrotate = async () => {
 		try {
-			await utils.exec("logrotate /etc/logrotate.d/nginx-proxy-manager");
+			await rotateLogs();
 			logger.info("Logrotate completed.");
 		} catch (e) {
 			logger.warn(e);
